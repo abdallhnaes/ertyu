@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>إدارة بسطة محروقات</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#172033;
+      --muted:#6d7890;
+      --line:#e3e8f2;
+      --main:#1f7a5c;
+      --main2:#0f6046;
+      --danger:#c93f3f;
+      --warn:#c47b00;
+      --blue:#2563eb;
+      --shadow:0 14px 35px rgba(31,50,80,.10);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height:1.45;
+      padding-bottom:90px;
+    }
+    header{
+      position:sticky;top:0;z-index:10;
+      background:linear-gradient(135deg,#114533,#1f7a5c);
+      color:#fff;
+      padding:18px 16px 20px;
+      border-bottom-left-radius:28px;
+      border-bottom-right-radius:28px;
+      box-shadow:0 16px 32px rgba(12,61,45,.22);
+    }
+    .top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .app-title{font-size:20px;font-weight:900;margin:0}
+    .sub-title{font-size:12px;opacity:.86;margin-top:4px}
+    .pill{
+      background:rgba(255,255,255,.16);
+      border:1px solid rgba(255,255,255,.22);
+      padding:8px 10px;border-radius:999px;font-size:12px;white-space:nowrap;
+    }
+    .summary-grid{
+      display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px;
+    }
+    .summary-card{
+      background:rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:17px;padding:11px;
+    }
+    .summary-card span{display:block;font-size:11px;opacity:.85;margin-bottom:3px}
+    .summary-card strong{font-size:18px}
+    main{padding:14px;max-width:900px;margin:auto}
+    .page{display:none;animation:fade .16s ease-out}
+    .page.active{display:block}
+    @keyframes fade{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      margin-bottom:14px;
+    }
+    h2{font-size:18px;margin:0 0 12px;font-weight:900}
+    h3{font-size:15px;margin:14px 0 8px;font-weight:900;color:#22334d}
+    label{display:block;font-size:12px;color:var(--muted);font-weight:800;margin:11px 2px 6px}
+    input,select,textarea{
+      width:100%;border:1px solid var(--line);background:#fbfcff;color:var(--text);
+      border-radius:14px;padding:12px 13px;font-size:15px;outline:none;
+    }
+    textarea{min-height:70px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color:var(--main);box-shadow:0 0 0 4px rgba(31,122,92,.10)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    button{
+      border:0;border-radius:15px;padding:12px 14px;font-weight:900;font-size:14px;
+      color:#fff;background:var(--main);cursor:pointer;box-shadow:0 10px 20px rgba(31,122,92,.18);
+    }
+    button.secondary{background:#26364d;box-shadow:0 10px 20px rgba(38,54,77,.14)}
+    button.light{background:#eef3f8;color:#26364d;box-shadow:none;border:1px solid var(--line)}
+    button.danger{background:var(--danger);box-shadow:0 10px 20px rgba(201,63,63,.15)}
+    button.warn{background:var(--warn);box-shadow:0 10px 20px rgba(196,123,0,.15)}
+    button.blue{background:var(--blue);box-shadow:0 10px 20px rgba(37,99,235,.15)}
+    .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .btns button{flex:1;min-width:120px}
+    .tabs{
+      position:fixed;left:10px;right:10px;bottom:10px;z-index:20;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+      background:rgba(255,255,255,.90);backdrop-filter:blur(14px);
+      border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 15px 38px rgba(20,40,70,.18);
+    }
+    .tab{
+      background:transparent;color:var(--muted);box-shadow:none;border-radius:16px;padding:10px 6px;font-size:12px;
+    }
+    .tab.active{background:var(--main);color:#fff;box-shadow:0 10px 20px rgba(31,122,92,.18)}
+    .product-box{
+      border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;background:#fbfcff;
+    }
+    .mini-list{display:grid;gap:9px;margin-top:10px}
+    .item{
+      border:1px solid var(--line);border-radius:17px;background:#fff;padding:12px;
+    }
+    .item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:6px}
+    .item-title{font-weight:900;font-size:14px}
+    .tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;background:#eef7f3;color:var(--main2);font-weight:900;font-size:11px;white-space:nowrap}
+    .tag.red{background:#fff0f0;color:var(--danger)}
+    .tag.orange{background:#fff7e8;color:var(--warn)}
+    .tag.blue{background:#eef4ff;color:var(--blue)}
+    .muted{color:var(--muted);font-size:12px}
+    .money{font-weight:900;font-size:16px}
+    .debt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:18px;background:#fbfcff}
+    .toast{
+      position:fixed;top:18px;left:14px;right:14px;z-index:99;
+      background:#172033;color:#fff;border-radius:16px;padding:12px 14px;text-align:center;font-weight:800;
+      box-shadow:0 15px 35px rgba(0,0,0,.22);display:none;
+    }
+    .small-actions{display:flex;gap:8px;align-items:center;margin-top:9px}
+    .small-actions input{padding:10px;font-size:13px}
+    .small-actions button{padding:10px;font-size:12px;min-width:74px}
+    .app-shell{display:none}
+    .app-shell.active{display:block}
+    .login-screen{
+      min-height:100vh;
+      padding:24px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(150deg,#0d3d2e,#1f7a5c 56%,#f5f7fb 56%);
+    }
+    .login-card{
+      width:min(440px,100%);
+      background:#fff;
+      border:1px solid rgba(255,255,255,.42);
+      border-radius:28px;
+      padding:20px;
+      box-shadow:0 24px 55px rgba(0,0,0,.18);
+    }
+    .login-logo{
+      width:62px;height:62px;border-radius:22px;background:linear-gradient(135deg,#1f7a5c,#114533);
+      display:grid;place-items:center;color:#fff;font-size:28px;font-weight:900;margin-bottom:12px;
+    }
+    .login-title{font-size:22px;font-weight:950;margin:0 0 4px}
+    .login-hint{font-size:12px;color:var(--muted);margin-bottom:14px}
+    .user-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .logout-btn{padding:8px 10px;font-size:12px;background:rgba(255,255,255,.18);box-shadow:none;border:1px solid rgba(255,255,255,.24)}
+    .locked-note{padding:12px;border-radius:15px;background:#fff7e8;color:#7a4d00;font-size:12px;font-weight:800;margin-bottom:10px}
+    @media(max-width:520px){
+      .row,.row3,.debt-grid{grid-template-columns:1fr}
+      .summary-grid{grid-template-columns:repeat(2,1fr)}
+      .tabs{left:8px;right:8px;gap:5px}.tab{font-size:11px;padding:9px 4px}
+      .top-row{align-items:flex-start}.user-info{justify-content:flex-start}.app-title{font-size:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">⛽</div>
+      <h1 class="login-title">تسجيل الدخول</h1>
+      <div class="login-hint">اختر نوع المستخدم ثم أدخل الرمز. المدير له صلاحيات كاملة، والموظف للبيع والشراء فقط.</div>
+      <label>نوع المستخدم</label>
+      <select id="loginRole">
+        <option value="manager">مدير</option>
+        <option value="employee">موظف</option>
+      </select>
+      <label>رمز الدخول</label>
+      <input id="loginPin" type="password" inputmode="numeric" placeholder="أدخل الرمز" />
+      <div class="btns">
+        <button onclick="login()">دخول</button>
+      </div>
+      <div class="product-box">
+        <div class="muted">الرموز الافتراضية أول مرة:</div>
+        <div class="item-head" style="margin-top:8px"><span class="tag blue">المدير: 1111</span><span class="tag">الموظف: 2222</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell" id="appShell">
+    <header>
+      <div class="top-row">
+        <div>
+          <h1 class="app-title">إدارة بسطة محروقات</h1>
+          <div class="sub-title">برنامج بسيط: قيم ابتدائية، بيع، شراء، وديون لنا وعلينا</div>
+        </div>
+        <div class="user-info">
+          <div class="pill" id="userText"></div>
+          <div class="pill" id="todayText"></div>
+          <button class="logout-btn" onclick="logout()">خروج</button>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card"><span>الكاش</span><strong id="cashTop">0 $</strong></div>
+        <div class="summary-card"><span>الدين لنا</span><strong id="receivableTop">0 $</strong></div>
+        <div class="summary-card"><span>الدين علينا</span><strong id="payableTop">0 $</strong></div>
+        <div class="summary-card"><span>صافي الدين</span><strong id="netDebtTop">0 $</strong></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="page active manager-only" id="page-setup">
+        <div class="card">
+          <h2>أولاً: تعيين القيم الابتدائية</h2>
+          <p class="muted">هذه الصفحة للمدير فقط. ضع الكاش الموجود والمخزون الحالي لكل مادة، وعدّل أسعار البيع والشراء.</p>
+          <label>الكاش الموجود حاليًا</label>
+          <input id="setupCash" type="number" inputmode="decimal" placeholder="مثال: 500" />
+          <div id="setupProducts"></div>
+          <div class="btns">
+            <button onclick="saveSetup()">حفظ القيم</button>
+            <button class="light" onclick="fillExample()">تجربة بأرقام وهمية</button>
+            <button class="danger" onclick="resetAll()">تصفير البرنامج</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>إدارة المستخدمين</h2>
+          <p class="muted">يمكن للمدير تغيير أسماء المستخدمين ورموز الدخول.</p>
+          <div class="row">
+            <div><label>اسم المدير</label><input id="managerName" /></div>
+            <div><label>رمز المدير</label><input id="managerPin" type="password" inputmode="numeric" /></div>
+          </div>
+          <div class="row">
+            <div><label>اسم الموظف</label><input id="employeeName" /></div>
+            <div><label>رمز الموظف</label><input id="employeePin" type="password" inputmode="numeric" /></div>
+          </div>
+          <div class="btns"><button class="blue" onclick="saveUsers()">حفظ المستخدمين</button></div>
+        </div>
+        <div class="card">
+          <h2>المخزون الحالي</h2>
+          <div id="stockList" class="mini-list"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-sale">
+        <div class="card">
+          <h2>واجهة البيع</h2>
+          <div class="row">
+            <div>
+              <label>المادة</label>
+              <select id="saleProduct" onchange="syncSalePrice()"></select>
+            </div>
+            <div>
+              <label>طريقة البيع</label>
+              <select id="saleMode">
+                <option value="cash">نقداً</option>
+                <option value="debt">دين على الزبون</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div><label>الكمية</label><input id="saleQty" type="number" inputmode="decimal" placeholder="مثال: 20" /></div>
+            <div><label>سعر البيع للوحدة</label><input id="salePrice" type="number" inputmode="decimal" /></div>
+          </div>
+          <label>اسم الزبون</label>
+          <input id="saleCustomer" placeholder="اكتب نقدي أو اسم الزبون" />
+          <label>ملاحظة اختيارية</label>
+          <textarea id="saleNote" placeholder="مثال: بيع مازوت للمولدة"></textarea>
+          <div class="btns"><button onclick="addSale()">تسجيل البيع</button></div>
+        </div>
+        <div class="card">
+          <h2>آخر عمليات البيع</h2>
+          <div id="salesList" class="mini-list"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-purchase">
+        <div class="card">
+          <h2>واجهة شراء الموارد</h2>
+          <div class="row">
+            <div>
+              <label>المادة</label>
+              <select id="purchaseProduct" onchange="syncPurchasePrice()"></select>
+            </div>
+            <div>
+              <label>طريقة الدفع</label>
+              <select id="purchaseMode">
+                <option value="cash">نقداً</option>
+                <option value="debt">دين علينا للمورد</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div><label>الكمية</label><input id="purchaseQty" type="number" inputmode="decimal" placeholder="مثال: 100" /></div>
+            <div><label>سعر الشراء للوحدة</label><input id="purchasePrice" type="number" inputmode="decimal" /></div>
+          </div>
+          <label>اسم المورد</label>
+          <input id="purchaseSupplier" placeholder="اسم المورد" />
+          <label>ملاحظة اختيارية</label>
+          <textarea id="purchaseNote" placeholder="مثال: شراء دفعة جديدة"></textarea>
+          <div class="btns"><button onclick="addPurchase()">تسجيل الشراء</button></div>
+        </div>
+        <div class="card">
+          <h2>آخر عمليات الشراء</h2>
+          <div id="purchasesList" class="mini-list"></div>
+        </div>
+      </section>
+
+      <section class="page manager-only" id="page-debts">
+        <div class="card">
+          <h2>واجهة الدين: لنا وعلينا</h2>
+          <div class="locked-note">هذه الواجهة للمدير فقط. الموظف يستطيع إنشاء دين من البيع أو الشراء، لكن لا يستطيع حذف الدين أو تسجيل دفعات.</div>
+          <div class="debt-grid">
+            <div class="product-box">
+              <div class="muted">مجموع الدين لنا من الزبائن</div>
+              <div class="money" id="receivableBox">0 $</div>
+            </div>
+            <div class="product-box">
+              <div class="muted">مجموع الدين علينا للموردين</div>
+              <div class="money" id="payableBox">0 $</div>
+            </div>
+          </div>
+          <h3>إضافة دين يدوي</h3>
+          <div class="row">
+            <div>
+              <label>نوع الدين</label>
+              <select id="debtType">
+                <option value="receivable">دين لنا</option>
+                <option value="payable">دين علينا</option>
+              </select>
+            </div>
+            <div><label>المبلغ</label><input id="debtAmount" type="number" inputmode="decimal" placeholder="مثال: 50" /></div>
+          </div>
+          <label>الاسم</label>
+          <input id="debtPerson" placeholder="اسم الزبون أو المورد" />
+          <label>ملاحظة</label>
+          <textarea id="debtNote" placeholder="سبب الدين"></textarea>
+          <div class="btns"><button onclick="addManualDebt()">إضافة الدين</button></div>
+        </div>
+        <div class="card">
+          <h2>ديون لنا</h2>
+          <div id="receivableList" class="mini-list"></div>
+        </div>
+        <div class="card">
+          <h2>ديون علينا</h2>
+          <div id="payableList" class="mini-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active manager-only" data-page="setup" onclick="showPage('setup',this)">القيم</button>
+      <button class="tab" data-page="sale" onclick="showPage('sale',this)">البيع</button>
+      <button class="tab" data-page="purchase" onclick="showPage('purchase',this)">الشراء</button>
+      <button class="tab manager-only" data-page="debts" onclick="showPage('debts',this)">الديون</button>
+    </nav>
+  </div>
+
+  <script>
+    const KEY = 'fuel_stand_simple_v2_roles';
+    const OLD_KEY = 'fuel_stand_simple_v1';
+    const SESSION_KEY = 'fuel_stand_session_role';
+    const defaultProducts = [
+      {id:'diesel', name:'مازوت', unit:'لتر', stock:0, salePrice:0, purchasePrice:0},
+      {id:'gasoline', name:'بنزين', unit:'لتر', stock:0, salePrice:0, purchasePrice:0},
+      {id:'gas', name:'غاز', unit:'أسطوانة', stock:0, salePrice:0, purchasePrice:0}
+    ];
+    const defaultUsers = {
+      manager:{name:'المدير', pin:'1111'},
+      employee:{name:'الموظف', pin:'2222'}
+    };
+    let state = load();
+    let currentRole = sessionStorage.getItem(SESSION_KEY) || '';
+
+    function migrateOld(){
+      try{
+        const old = JSON.parse(localStorage.getItem(OLD_KEY));
+        if(old && Array.isArray(old.products)){
+          old.users = defaultUsers;
+          localStorage.setItem(KEY, JSON.stringify(old));
+          return old;
+        }
+      }catch(e){}
+      return null;
+    }
+    function normalize(saved){
+      const base = {cash:0, products:defaultProducts, debts:[], sales:[], purchases:[], users:defaultUsers};
+      const s = Object.assign({}, base, saved || {});
+      if(!Array.isArray(s.products) || !s.products.length) s.products = defaultProducts;
+      s.products = defaultProducts.map(dp=>Object.assign({}, dp, (s.products || []).find(p=>p.id===dp.id) || {}));
+      if(!Array.isArray(s.debts)) s.debts=[];
+      if(!Array.isArray(s.sales)) s.sales=[];
+      if(!Array.isArray(s.purchases)) s.purchases=[];
+      s.users = Object.assign({}, defaultUsers, s.users || {});
+      s.users.manager = Object.assign({}, defaultUsers.manager, s.users.manager || {});
+      s.users.employee = Object.assign({}, defaultUsers.employee, s.users.employee || {});
+      return s;
+    }
+    function load(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        if(saved) return normalize(saved);
+      }catch(e){}
+      const migrated = migrateOld();
+      if(migrated) return normalize(migrated);
+      return normalize({});
+    }
+    function save(){ localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+    function n(v){ const x = Number(v); return isFinite(x) ? x : 0; }
+    function money(v){ return `${n(v).toFixed(2)} $`; }
+    function fmt(v){ return n(v).toFixed(2).replace(/\.00$/,''); }
+    function today(){ return new Date().toLocaleDateString('ar-SY'); }
+    function id(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+    function product(pid){ return state.products.find(p=>p.id===pid) || state.products[0]; }
+    function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(window.__toast); window.__toast=setTimeout(()=>t.style.display='none',2200); }
+    function isManager(){ return currentRole === 'manager'; }
+
+    function login(){
+      const role = document.getElementById('loginRole').value;
+      const pin = document.getElementById('loginPin').value.trim();
+      if(pin === (state.users[role] && state.users[role].pin)){
+        currentRole = role;
+        sessionStorage.setItem(SESSION_KEY, role);
+        document.getElementById('loginPin').value='';
+        applyAuth();
+        render();
+        showPage(isManager() ? 'setup' : 'sale', document.querySelector(`.tab[data-page="${isManager() ? 'setup' : 'sale'}"]`));
+        toast(`تم الدخول كـ ${role === 'manager' ? 'مدير' : 'موظف'}`);
+      }else{
+        toast('رمز الدخول غير صحيح');
+      }
+    }
+    function logout(){
+      currentRole = '';
+      sessionStorage.removeItem(SESSION_KEY);
+      applyAuth();
+    }
+    function applyAuth(){
+      const logged = currentRole === 'manager' || currentRole === 'employee';
+      document.getElementById('loginScreen').style.display = logged ? 'none' : 'flex';
+      document.getElementById('appShell').classList.toggle('active', logged);
+      document.querySelectorAll('.manager-only').forEach(el=>{
+        el.style.display = isManager() ? '' : 'none';
+      });
+      const tabs = document.getElementById('tabs');
+      if(tabs) tabs.style.gridTemplateColumns = isManager() ? 'repeat(4,1fr)' : 'repeat(2,1fr)';
+      if(logged){
+        document.getElementById('userText').textContent = currentRole === 'manager' ? `مدير: ${state.users.manager.name}` : `موظف: ${state.users.employee.name}`;
+      }
+    }
+
+    function requireManager(){
+      if(!isManager()){ toast('هذه العملية للمدير فقط'); return false; }
+      return true;
+    }
+    function showPage(name, btn){
+      if((name === 'setup' || name === 'debts') && !requireManager()) name = 'sale';
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById('page-'+name).classList.add('active');
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      const realBtn = btn && btn.dataset && btn.dataset.page === name ? btn : document.querySelector(`.tab[data-page="${name}"]`);
+      if(realBtn) realBtn.classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function buildSetup(){
+      document.getElementById('setupCash').value = state.cash || 0;
+      document.getElementById('managerName').value = state.users.manager.name || 'المدير';
+      document.getElementById('managerPin').value = state.users.manager.pin || '1111';
+      document.getElementById('employeeName').value = state.users.employee.name || 'الموظف';
+      document.getElementById('employeePin').value = state.users.employee.pin || '2222';
+      const wrap = document.getElementById('setupProducts');
+      wrap.innerHTML = state.products.map(p=>`
+        <div class="product-box">
+          <h3>${p.name}</h3>
+          <div class="row3">
+            <div><label>الوحدة</label><input id="unit-${p.id}" value="${p.unit || ''}" /></div>
+            <div><label>المخزون الابتدائي</label><input id="stock-${p.id}" type="number" inputmode="decimal" value="${p.stock || 0}" /></div>
+            <div><label>سعر البيع</label><input id="sale-${p.id}" type="number" inputmode="decimal" value="${p.salePrice || 0}" /></div>
+          </div>
+          <div class="row">
+            <div><label>سعر الشراء</label><input id="buy-${p.id}" type="number" inputmode="decimal" value="${p.purchasePrice || 0}" /></div>
+            <div><label>اسم المادة</label><input id="name-${p.id}" value="${p.name || ''}" /></div>
+          </div>
+        </div>
+      `).join('');
+    }
+    function saveSetup(){
+      if(!requireManager()) return;
+      state.cash = n(document.getElementById('setupCash').value);
+      state.products = state.products.map(p=>({
+        ...p,
+        name: document.getElementById('name-'+p.id).value.trim() || p.name,
+        unit: document.getElementById('unit-'+p.id).value.trim() || p.unit,
+        stock: n(document.getElementById('stock-'+p.id).value),
+        salePrice: n(document.getElementById('sale-'+p.id).value),
+        purchasePrice: n(document.getElementById('buy-'+p.id).value)
+      }));
+      save(); toast('تم حفظ القيم الابتدائية');
+    }
+    function saveUsers(){
+      if(!requireManager()) return;
+      const mn = document.getElementById('managerName').value.trim() || 'المدير';
+      const mp = document.getElementById('managerPin').value.trim();
+      const en = document.getElementById('employeeName').value.trim() || 'الموظف';
+      const ep = document.getElementById('employeePin').value.trim();
+      if(!mp || !ep) return toast('لا تترك رموز الدخول فارغة');
+      state.users.manager = {name:mn, pin:mp};
+      state.users.employee = {name:en, pin:ep};
+      save(); applyAuth(); toast('تم حفظ المستخدمين');
+    }
+    function fillExample(){
+      if(!requireManager()) return;
+      state.cash = 500;
+      state.products = [
+        {id:'diesel', name:'مازوت', unit:'لتر', stock:300, salePrice:1.05, purchasePrice:.95},
+        {id:'gasoline', name:'بنزين', unit:'لتر', stock:150, salePrice:1.25, purchasePrice:1.15},
+        {id:'gas', name:'غاز', unit:'أسطوانة', stock:20, salePrice:12, purchasePrice:10.5}
+      ];
+      save(); toast('تم وضع أرقام تجريبية');
+    }
+    function resetAll(){
+      if(!requireManager()) return;
+      if(confirm('سيتم حذف كل البيانات مع إبقاء رموز الدخول الافتراضية. هل أنت متأكد؟')){
+        localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); state = normalize({}); save(); toast('تم تصفير البرنامج');
+      }
+    }
+
+    function optionLists(){
+      const opts = state.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+      document.getElementById('saleProduct').innerHTML = opts;
+      document.getElementById('purchaseProduct').innerHTML = opts;
+      syncSalePrice(); syncPurchasePrice();
+    }
+    function syncSalePrice(){ const p=product(document.getElementById('saleProduct').value); document.getElementById('salePrice').value=p.salePrice || 0; }
+    function syncPurchasePrice(){ const p=product(document.getElementById('purchaseProduct').value); document.getElementById('purchasePrice').value=p.purchasePrice || 0; }
+
+    function addSale(){
+      const pid = document.getElementById('saleProduct').value;
+      const p = product(pid);
+      const qty = n(document.getElementById('saleQty').value);
+      const price = n(document.getElementById('salePrice').value);
+      const customer = document.getElementById('saleCustomer').value.trim() || 'زبون نقدي';
+      const mode = document.getElementById('saleMode').value;
+      const note = document.getElementById('saleNote').value.trim();
+      if(qty <= 0 || price <= 0) return toast('أدخل الكمية والسعر بشكل صحيح');
+      if(p.stock < qty) return toast(`المخزون غير كافٍ: الموجود ${fmt(p.stock)} ${p.unit}`);
+      const total = qty * price;
+      p.stock -= qty; p.salePrice = price;
+      const rec = {id:id(), date:today(), by:currentRole, byName:currentRole==='manager'?state.users.manager.name:state.users.employee.name, product:pid, productName:p.name, unit:p.unit, qty, price, total, customer, mode, note};
+      state.sales.unshift(rec);
+      if(mode === 'cash') state.cash += total;
+      else state.debts.unshift({id:id(), type:'receivable', person:customer, amount:total, paid:0, date:today(), note: note || `بيع ${p.name} دين`, by:rec.byName});
+      document.getElementById('saleQty').value=''; document.getElementById('saleCustomer').value=''; document.getElementById('saleNote').value='';
+      save(); toast('تم تسجيل البيع');
+    }
+
+    function addPurchase(){
+      const pid = document.getElementById('purchaseProduct').value;
+      const p = product(pid);
+      const qty = n(document.getElementById('purchaseQty').value);
+      const price = n(document.getElementById('purchasePrice').value);
+      const supplier = document.getElementById('purchaseSupplier').value.trim() || 'مورد';
+      const mode = document.getElementById('purchaseMode').value;
+      const note = document.getElementById('purchaseNote').value.trim();
+      if(qty <= 0 || price <= 0) return toast('أدخل الكمية والسعر بشكل صحيح');
+      const total = qty * price;
+      if(mode === 'cash' && state.cash < total) return toast('الكاش غير كافٍ للشراء نقداً');
+      p.stock += qty; p.purchasePrice = price;
+      const rec = {id:id(), date:today(), by:currentRole, byName:currentRole==='manager'?state.users.manager.name:state.users.employee.name, product:pid, productName:p.name, unit:p.unit, qty, price, total, supplier, mode, note};
+      state.purchases.unshift(rec);
+      if(mode === 'cash') state.cash -= total;
+      else state.debts.unshift({id:id(), type:'payable', person:supplier, amount:total, paid:0, date:today(), note: note || `شراء ${p.name} دين`, by:rec.byName});
+      document.getElementById('purchaseQty').value=''; document.getElementById('purchaseSupplier').value=''; document.getElementById('purchaseNote').value='';
+      save(); toast('تم تسجيل الشراء');
+    }
+
+    function addManualDebt(){
+      if(!requireManager()) return;
+      const type = document.getElementById('debtType').value;
+      const amount = n(document.getElementById('debtAmount').value);
+      const person = document.getElementById('debtPerson').value.trim();
+      const note = document.getElementById('debtNote').value.trim();
+      if(!person || amount <= 0) return toast('أدخل الاسم والمبلغ');
+      state.debts.unshift({id:id(), type, person, amount, paid:0, date:today(), note, by:state.users.manager.name});
+      document.getElementById('debtAmount').value=''; document.getElementById('debtPerson').value=''; document.getElementById('debtNote').value='';
+      save(); toast('تمت إضافة الدين');
+    }
+    function payDebt(debtId){
+      if(!requireManager()) return;
+      const d = state.debts.find(x=>x.id===debtId); if(!d) return;
+      const inp = document.getElementById('pay-'+debtId);
+      const amount = n(inp.value);
+      const remain = d.amount - d.paid;
+      if(amount <= 0) return toast('أدخل مبلغ صحيح');
+      if(amount > remain) return toast('المبلغ أكبر من الباقي');
+      if(d.type === 'payable' && state.cash < amount) return toast('الكاش غير كافٍ لتسديد هذا الدين');
+      d.paid += amount;
+      if(d.type === 'receivable') state.cash += amount;
+      if(d.type === 'payable') state.cash -= amount;
+      save(); toast(d.type === 'receivable' ? 'تم استلام دفعة' : 'تم دفع دفعة');
+    }
+    function deleteDebt(debtId){
+      if(!requireManager()) return;
+      if(confirm('حذف هذا الدين؟')){ state.debts = state.debts.filter(d=>d.id!==debtId); save(); }
+    }
+
+    function totals(){
+      const receivable = state.debts.filter(d=>d.type==='receivable').reduce((s,d)=>s+Math.max(0,d.amount-d.paid),0);
+      const payable = state.debts.filter(d=>d.type==='payable').reduce((s,d)=>s+Math.max(0,d.amount-d.paid),0);
+      return {receivable, payable, net: receivable-payable};
+    }
+    function renderTop(){
+      const t=totals();
+      document.getElementById('cashTop').textContent = money(state.cash);
+      document.getElementById('receivableTop').textContent = money(t.receivable);
+      document.getElementById('payableTop').textContent = money(t.payable);
+      document.getElementById('netDebtTop').textContent = money(t.net);
+      document.getElementById('receivableBox').textContent = money(t.receivable);
+      document.getElementById('payableBox').textContent = money(t.payable);
+      document.getElementById('todayText').textContent = today();
+    }
+    function renderStock(){
+      const box=document.getElementById('stockList');
+      box.innerHTML = state.products.map(p=>`
+        <div class="item">
+          <div class="item-head"><div class="item-title">${p.name}</div><span class="tag">${fmt(p.stock)} ${p.unit}</span></div>
+          <div class="muted">سعر البيع: ${money(p.salePrice)} / سعر الشراء: ${money(p.purchasePrice)}</div>
+        </div>
+      `).join('') || `<div class="empty">لا يوجد مخزون</div>`;
+    }
+    function renderSales(){
+      const box=document.getElementById('salesList');
+      const list=state.sales.slice(0,12);
+      box.innerHTML = list.length ? list.map(s=>`
+        <div class="item">
+          <div class="item-head"><div class="item-title">${s.productName} - ${fmt(s.qty)} ${s.unit}</div><span class="tag ${s.mode==='debt'?'orange':''}">${s.mode==='cash'?'نقداً':'دين'}</span></div>
+          <div class="money">${money(s.total)}</div>
+          <div class="muted">${s.customer} • ${s.date} • بواسطة: ${s.byName || 'غير محدد'}${s.note ? ' • '+s.note : ''}</div>
+        </div>
+      `).join('') : `<div class="empty">لا توجد عمليات بيع بعد</div>`;
+    }
+    function renderPurchases(){
+      const box=document.getElementById('purchasesList');
+      const list=state.purchases.slice(0,12);
+      box.innerHTML = list.length ? list.map(s=>`
+        <div class="item">
+          <div class="item-head"><div class="item-title">${s.productName} - ${fmt(s.qty)} ${s.unit}</div><span class="tag ${s.mode==='debt'?'orange':''}">${s.mode==='cash'?'نقداً':'دين'}</span></div>
+          <div class="money">${money(s.total)}</div>
+          <div class="muted">${s.supplier} • ${s.date} • بواسطة: ${s.byName || 'غير محدد'}${s.note ? ' • '+s.note : ''}</div>
+        </div>
+      `).join('') : `<div class="empty">لا توجد عمليات شراء بعد</div>`;
+    }
+    function renderDebts(){
+      const receivable = state.debts.filter(d=>d.type==='receivable' && d.amount-d.paid>0);
+      const payable = state.debts.filter(d=>d.type==='payable' && d.amount-d.paid>0);
+      document.getElementById('receivableList').innerHTML = debtItems(receivable, 'receivable');
+      document.getElementById('payableList').innerHTML = debtItems(payable, 'payable');
+    }
+    function debtItems(list,type){
+      if(!list.length) return `<div class="empty">لا توجد ديون ${type==='receivable'?'لنا':'علينا'}</div>`;
+      return list.map(d=>{
+        const remain = d.amount-d.paid;
+        return `
+        <div class="item">
+          <div class="item-head">
+            <div class="item-title">${d.person}</div>
+            <span class="tag ${type==='payable'?'red':''}">${type==='receivable'?'لنا':'علينا'}</span>
+          </div>
+          <div class="money">الباقي: ${money(remain)}</div>
+          <div class="muted">الأصل: ${money(d.amount)} • المدفوع: ${money(d.paid)} • ${d.date}${d.by ? ' • بواسطة: '+d.by : ''}${d.note ? ' • '+d.note : ''}</div>
+          <div class="small-actions">
+            <input id="pay-${d.id}" type="number" inputmode="decimal" placeholder="مبلغ الدفعة" />
+            <button onclick="payDebt('${d.id}')">${type==='receivable'?'استلام':'دفع'}</button>
+            <button class="danger" onclick="deleteDebt('${d.id}')">حذف</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function render(){
+      applyAuth(); buildSetup(); optionLists(); renderTop(); renderStock(); renderSales(); renderPurchases(); renderDebts();
+    }
+    applyAuth();
+    render();
+    if(currentRole === 'employee') showPage('sale', document.querySelector('.tab[data-page="sale"]'));
+  </script>
+</body>
+</html>
